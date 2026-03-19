@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoices · Denam Services</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066CC;
+            --primary-dark: #004080;
+            --primary-light: #4d94ff;
+            --primary-glow: rgba(0, 102, 204, 0.3);
+            --dark: #0A0A0A;
+            --dark-light: #1A1A1A;
+            --white: #FFFFFF;
+            --gray: #9CA3AF;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --glass-hover: rgba(255, 255, 255, 0.08);
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 100%);
+            color: var(--white);
+            min-height: 100vh;
+        }
+
+        /* ===== GLASS NAVBAR ===== */
+        .navbar {
+            position: sticky;
+            top: 20px;
+            z-index: 1000;
+            width: 95%;
+            max-width: 1600px;
+            margin: 20px auto 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            padding: 12px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            box-shadow: 0 5px 15px var(--primary-glow);
+        }
+
+        .logo-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text .denam {
+            color: var(--primary);
+        }
+
+        .logo-text .services {
+            color: var(--white);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 16px 6px 12px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+        }
+
+        .admin-avatar {
+            width: 35px;
+            height: 35px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .admin-name {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-link {
+            padding: 8px 16px;
+            border-radius: 50px;
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .nav-link:hover {
+            background: var(--glass-hover);
+            color: var(--white);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .container {
+            max-width: 1600px;
+            margin: 30px auto;
+            padding: 0 30px;
+        }
+
+        /* ===== HEADER ===== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--white) 0%, var(--gray) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px var(--primary-glow);
+        }
+
+        /* ===== FILTERS ===== */
+        .filters {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0 15px;
+            height: 45px;
+        }
+
+        .filter-group i {
+            color: var(--gray);
+        }
+
+        .filter-group select,
+        .filter-group input {
+            background: transparent;
+            border: none;
+            color: var(--white);
+            font-size: 0.95rem;
+            height: 100%;
+            outline: none;
+            min-width: 150px;
+        }
+
+        .filter-group select option {
+            background: var(--dark-light);
+        }
+
+        .search-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0 15px;
+            height: 45px;
+        }
+
+        .search-box i {
+            color: var(--gray);
+            margin-right: 10px;
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: var(--white);
+            font-size: 0.95rem;
+            width: 100%;
+            outline: none;
+        }
+
+        /* ===== STATS CARDS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-info h3 {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .stat-sub {
+            color: var(--success);
+            font-size: 0.8rem;
+        }
+
+        /* ===== INVOICES TABLE ===== */
+        .invoices-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header h2 i {
+            color: var(--primary);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px 12px;
+            color: var(--gray);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid var(--glass-border);
+            color: var(--white);
+            font-size: 0.95rem;
+        }
+
+        tr:hover {
+            background: var(--glass-hover);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-paid {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .status-overdue {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .btn-icon {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--white);
+            margin: 0 3px;
+        }
+
+        .btn-icon:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-icon.danger:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+
+        .btn-icon.success:hover {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--dark-light);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 40px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalFadeIn 0.3s;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .close-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--gray);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+        }
+
+        .close-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--white);
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-glow);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .invoice-items {
+            margin-top: 20px;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 20px;
+        }
+
+        .invoice-items h3 {
+            margin-bottom: 15px;
+            color: var(--white);
+        }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 3fr 1fr 1fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .item-row input {
+            padding: 8px 12px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: var(--white);
+        }
+
+        .remove-item {
+            background: var(--danger);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-item {
+            background: var(--glass-bg);
+            border: 1px dashed var(--primary);
+            color: var(--primary);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .total-amount {
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--glass-bg);
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2rem;
+        }
+
+        .total-amount span:last-child {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-cancel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--gray);
+        }
+
+        .btn-save:hover,
+        .btn-cancel:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Glass Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+                <div class="logo-text">
+                    <span class="denam">DENAM</span>
+                    <span class="services">INVOICES</span>
+                </div>
+            </div>
+
+            <div class="nav-right">
+                <div class="nav-links">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-chart-pie"></i> Dashboard
+                    </a>
+                    <a href="invoices.html" class="nav-link active">
+                        <i class="fas fa-file-invoice"></i> Invoices
+                    </a>
+                    <a href="inquiries.html" class="nav-link">
+                        <i class="fas fa-inbox"></i> Inquiries
+                    </a>
+                </div>
+                <div class="admin-profile" id="adminProfile">
+                    <div class="admin-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span class="admin-name" id="adminName">Loading...</span>
+                </div>
+                <button class="glass-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-file-invoice"></i> Invoice Management</h1>
+            <button class="btn-primary" onclick="openCreateModal()">
+                <i class="fas fa-plus"></i> Create New Invoice
+            </button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="statsContainer">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Pending</h3>
+                    <div class="stat-number" id="pendingCount">0</div>
+                    <div class="stat-sub">Awaiting payment</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Paid</h3>
+                    <div class="stat-number" id="paidCount">0</div>
+                    <div class="stat-sub">Completed</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Overdue</h3>
+                    <div class="stat-number" id="overdueCount">0</div>
+                    <div class="stat-sub">Past due date</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Total Revenue</h3>
+                    <div class="stat-number" id="totalRevenue">UGX 0</div>
+                    <div class="stat-sub">All time</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filter-group">
+                <i class="fas fa-filter"></i>
+                <select id="statusFilter" onchange="loadInvoices()">
+                    <option value="all">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="paid">Paid</option>
+                    <option value="overdue">Overdue</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <i class="fas fa-calendar"></i>
+                <select id="dateFilter" onchange="loadInvoices()">
+                    <option value="all">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                </select>
+            </div>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search by invoice # or client..." onkeyup="loadInvoices()">
+            </div>
+        </div>
+
+        <!-- Invoices Table -->
+        <div class="invoices-section">
+            <div class="section-header">
+                <h2><i class="fas fa-list"></i> All Invoices</h2>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Client</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoicesBody">
+                        <tr>
+                            <td colspan="7" class="loading">
+                                <div class="loading-spinner"></div>
+                                <p>Loading invoices...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Invoice Modal -->
+    <div class="modal" id="createInvoiceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Invoice</h2>
+                <div class="close-btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </div>
+            </div>
+
+            <form id="invoiceForm" onsubmit="event.preventDefault(); createInvoice();">
+                <div class="form-group">
+                    <label>Select Client</label>
+                    <select id="clientSelect" required>
+                        <option value="">Choose a client...</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Invoice Date</label>
+                        <input type="date" id="invoiceDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" id="dueDate" required>
+                    </div>
+                </div>
+
+                <div class="invoice-items">
+                    <h3>Invoice Items</h3>
+                    <div id="itemsContainer">
+                        <div class="item-row">
+                            <input type="text" class="item-desc" placeholder="Description" value="Customs Clearance Fee">
+                            <input type="number" class="item-qty" placeholder="Qty" value="1" min="1">
+                            <input type="number" class="item-price" placeholder="Price" value="250000" min="0">
+                            <input type="text" class="item-amount" placeholder="Amount" value="250000" readonly>
+                            <button type="button" class="remove-item" onclick="removeItem(this)">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="add-item" onclick="addItem()">
+                        <i class="fas fa-plus"></i> Add Item
+                    </div>
+                </div>
+
+                <div class="total-amount">
+                    <span>Total Amount (UGX):</span>
+                    <span id="totalAmount">250,000</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="invoiceNotes" rows="3" placeholder="Additional notes for client..."></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn-save">Create Invoice</button>
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Invoice Modal -->
+    <div class="modal" id="viewInvoiceModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2>Invoice Details</h2>
+                <div class="close-btn" onclick="closeViewModal()">
+                    <i class="fas fa-times"></i>
+                </div>
+            </div>
+
+            <div id="invoiceDetails" style="padding: 20px;">
+                <!-- Invoice details will be loaded here -->
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-save" onclick="downloadInvoicePDF()">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+                <button class="btn-primary" onclick="sendInvoiceToClient()">
+                    <i class="fas fa-envelope"></i> Send to Client
+                </button>
+                <button class="btn-cancel" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            window.location.href = 'index.html';
+        }
+
+        // Get admin name
+        const admin = JSON.parse(localStorage.getItem('admin') || '{}');
+        if (admin.full_name) {
+            document.getElementById('adminName').textContent = admin.full_name;
+        }
+
+        // Load data
+        loadClients();
+        loadInvoices();
+
+        // Set default dates
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('invoiceDate').value = today;
+        
+        const nextMonth = new Date();
+        nextMonth.setMonth(nextMonth.getMonth() + 1);
+        document.getElementById('dueDate').value = nextMonth.toISOString().split('T')[0];
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('admin');
+            window.location.href = 'index.html';
+        }
+
+        // ===========================================
+        // LOAD CLIENTS FOR DROPDOWN
+        // ===========================================
+        async function loadClients() {
+            try {
+                const response = await fetch(`${API_URL}/admin/inquiries`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const clients = await response.json();
+                    const select = document.getElementById('clientSelect');
+                    
+                    clients.forEach(client => {
+                        const option = document.createElement('option');
+                        option.value = client.id;
+                        option.textContent = `${client.full_name} (${client.email})`;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading clients:', error);
+            }
+        }
+
+        // ===========================================
+        // INVOICE ITEMS MANAGEMENT
+        // ===========================================
+        function addItem() {
+            const container = document.getElementById('itemsContainer');
+            const newItem = document.createElement('div');
+            newItem.className = 'item-row';
+            newItem.innerHTML = `
+                <input type="text" class="item-desc" placeholder="Description" value="Service Fee">
+                <input type="number" class="item-qty" placeholder="Qty" value="1" min="1">
+                <input type="number" class="item-price" placeholder="Price" value="0" min="0">
+                <input type="text" class="item-amount" placeholder="Amount" value="0" readonly>
+                <button type="button" class="remove-item" onclick="removeItem(this)">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            container.appendChild(newItem);
+            
+            // Add event listeners
+            const qty = newItem.querySelector('.item-qty');
+            const price = newItem.querySelector('.item-price');
+            const amount = newItem.querySelector('.item-amount');
+            
+            qty.addEventListener('input', () => calculateItemAmount(qty, price, amount));
+            price.addEventListener('input', () => calculateItemAmount(qty, price, amount));
+        }
+
+        function removeItem(button) {
+            if (document.querySelectorAll('.item-row').length > 1) {
+                button.closest('.item-row').remove();
+                calculateTotal();
+            }
+        }
+
+        function calculateItemAmount(qty, price, amount) {
+            const total = (parseFloat(qty.value) || 0) * (parseFloat(price.value) || 0);
+            amount.value = total.toFixed(0);
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const amounts = document.querySelectorAll('.item-amount');
+            let total = 0;
+            amounts.forEach(amount => {
+                total += parseFloat(amount.value) || 0;
+            });
+            document.getElementById('totalAmount').textContent = total.toLocaleString();
+            return total;
+        }
+
+        // Add event listeners to initial items
+        document.querySelectorAll('.item-row').forEach(row => {
+            const qty = row.querySelector('.item-qty');
+            const price = row.querySelector('.item-price');
+            const amount = row.querySelector('.item-amount');
+            
+            qty.addEventListener('input', () => calculateItemAmount(qty, price, amount));
+            price.addEventListener('input', () => calculateItemAmount(qty, price, amount));
+        });
+
+        // ===========================================
+        // LOAD INVOICES
+        // ===========================================
+        async function loadInvoices() {
+            try {
+                const status = document.getElementById('statusFilter').value;
+                const date = document.getElementById('dateFilter').value;
+                const search = document.getElementById('searchInput').value;
+                
+                const response = await fetch(`${API_URL}/admin/invoices?status=${status}&date=${date}&search=${search}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    displayInvoices(data.invoices);
+                    updateStats(data.stats);
+                }
+            } catch (error) {
+                console.error('Error loading invoices:', error);
+            }
+        }
+
+        function displayInvoices(invoices) {
+            const tbody = document.getElementById('invoicesBody');
+            
+            if (!invoices || invoices.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px;">No invoices found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = invoices.map(inv => {
+                const statusClass = `status-${inv.status}`;
+                const date = new Date(inv.invoice_date).toLocaleDateString();
+                const dueDate = new Date(inv.due_date).toLocaleDateString();
+                
+                return `
+                    <tr>
+                        <td><strong>${inv.invoice_number}</strong></td>
+                        <td>${inv.client_name}</td>
+                        <td>UGX ${Number(inv.amount).toLocaleString()}</td>
+                        <td>${date}</td>
+                        <td>${dueDate}</td>
+                        <td><span class="status-badge ${statusClass}">${inv.status}</span></td>
+                        <td>
+                            <button class="btn-icon" onclick="viewInvoice(${inv.id})" title="View">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-icon" onclick="downloadInvoice(${inv.id})" title="Download">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="btn-icon success" onclick="markAsPaid(${inv.id})" title="Mark Paid">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateStats(stats) {
+            document.getElementById('pendingCount').textContent = stats.pending || 0;
+            document.getElementById('paidCount').textContent = stats.paid || 0;
+            document.getElementById('overdueCount').textContent = stats.overdue || 0;
+            document.getElementById('totalRevenue').textContent = `UGX ${Number(stats.total || 0).toLocaleString()}`;
+        }
+
+        // ===========================================
+        // CREATE INVOICE
+        // ===========================================
+        async function createInvoice() {
+            const clientId = document.getElementById('clientSelect').value;
+            const invoiceDate = document.getElementById('invoiceDate').value;
+            const dueDate = document.getElementById('dueDate').value;
+            const notes = document.getElementById('invoiceNotes').value;
+            
+            if (!clientId) {
+                alert('Please select a client');
+                return;
+            }
+
+            // Get items
+            const items = [];
+            document.querySelectorAll('.item-row').forEach(row => {
+                items.push({
+                    description: row.querySelector('.item-desc').value,
+                    quantity: parseInt(row.querySelector('.item-qty').value),
+                    unit_price: parseFloat(row.querySelector('.item-price').value),
+                    amount: parseFloat(row.querySelector('.item-amount').value)
+                });
+            });
+
+            const total = calculateTotal();
+
+            const invoiceData = {
+                clientId,
+                invoiceDate,
+                dueDate,
+                items,
+                notes,
+                total
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/admin/invoices/create`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(invoiceData)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    alert('✅ Invoice created successfully');
+                    closeModal();
+                    loadInvoices();
+                    
+                    // Ask if they want to send to client
+                    if (confirm('Do you want to send this invoice to the client now?')) {
+                        sendInvoiceToClient(result.invoiceId);
+                    }
+                } else {
+                    alert('❌ Error creating invoice');
+                }
+            } catch (error) {
+                alert('❌ Error creating invoice');
+                console.error(error);
+            }
+        }
+
+        // ===========================================
+        // VIEW INVOICE
+        // ===========================================
+        async function viewInvoice(id) {
+            try {
+                const response = await fetch(`${API_URL}/admin/invoices/${id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const invoice = await response.json();
+                    displayInvoiceDetails(invoice);
+                    document.getElementById('viewInvoiceModal').classList.add('active');
+                }
+            } catch (error) {
+                console.error('Error loading invoice:', error);
+            }
+        }
+
+        function displayInvoiceDetails(invoice) {
+            const container = document.getElementById('invoiceDetails');
+            
+            const itemsHtml = invoice.items.map(item => `
+                <tr>
+                    <td>${item.description}</td>
+                    <td>${item.quantity}</td>
+                    <td>UGX ${Number(item.unit_price).toLocaleString()}</td>
+                    <td>UGX ${Number(item.amount).toLocaleString()}</td>
+                </tr>
+            `).join('');
+
+            container.innerHTML = `
+                <div style="margin-bottom: 30px; text-align: center;">
+                    <h1 style="color: var(--primary);">DENAM SERVICES</h1>
+                    <p style="color: var(--gray);">Invoice #${invoice.invoice_number}</p>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 30px;">
+                    <div>
+                        <h3 style="color: var(--white);">Bill To:</h3>
+                        <p style="color: var(--gray);">${invoice.client_name}</p>
+                        <p style="color: var(--gray);">${invoice.client_email}</p>
+                        <p style="color: var(--gray);">${invoice.client_phone}</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p><strong>Invoice Date:</strong> ${new Date(invoice.invoice_date).toLocaleDateString()}</p>
+                        <p><strong>Due Date:</strong> ${new Date(invoice.due_date).toLocaleDateString()}</p>
+                        <p><strong>Status:</strong> <span class="status-badge status-${invoice.status}">${invoice.status}</span></p>
+                    </div>
+                </div>
+                
+                <table style="width: 100%; margin-bottom: 30px;">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Qty</th>
+                            <th>Unit Price</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${itemsHtml}
+                    </tbody>
+                </table>
+                
+                <div style="text-align: right; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+                    <h3>Total: UGX ${Number(invoice.amount).toLocaleString()}</h3>
+                    ${invoice.notes ? `<p style="color: var(--gray); margin-top: 10px;">Notes: ${invoice.notes}</p>` : ''}
+                </div>
+            `;
+        }
+
+        // ===========================================
+        // DOWNLOAD INVOICE
+        // ===========================================
+        async function downloadInvoice(id) {
+            try {
+                const response = await fetch(`${API_URL}/admin/invoices/${id}/download`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `invoice-${id}.pdf`;
+                    a.click();
+                }
+            } catch (error) {
+                console.error('Error downloading invoice:', error);
+                alert('❌ Error downloading invoice');
+            }
+        }
+
+        // ===========================================
+        // SEND INVOICE TO CLIENT
+        // ===========================================
+        async function sendInvoiceToClient(invoiceId) {
+            try {
+                const response = await fetch(`${API_URL}/admin/invoices/${invoiceId}/send`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    alert('✅ Invoice sent to client');
+                } else {
+                    alert('❌ Error sending invoice');
+                }
+            } catch (error) {
+                console.error('Error sending invoice:', error);
+                alert('❌ Error sending invoice');
+            }
+        }
+
+        // ===========================================
+        // MARK INVOICE AS PAID
+        // ===========================================
+        async function markAsPaid(id) {
+            if (!confirm('Mark this invoice as paid?')) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/admin/invoices/${id}/pay`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    alert('✅ Invoice marked as paid');
+                    loadInvoices();
+                } else {
+                    alert('❌ Error updating invoice');
+                }
+            } catch (error) {
+                console.error('Error updating invoice:', error);
+                alert('❌ Error updating invoice');
+            }
+        }
+
+        // ===========================================
+        // MODAL FUNCTIONS
+        // ===========================================
+        function openCreateModal() {
+            document.getElementById('createInvoiceModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('createInvoiceModal').classList.remove('active');
+        }
+
+        function closeViewModal() {
+            document.getElementById('viewInvoiceModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>

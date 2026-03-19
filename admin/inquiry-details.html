@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Conversation · Denam Services</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066CC;
+            --primary-dark: #004080;
+            --primary-light: #4d94ff;
+            --primary-glow: rgba(0, 102, 204, 0.3);
+            --dark: #0A0A0A;
+            --dark-light: #1A1A1A;
+            --white: #FFFFFF;
+            --gray: #9CA3AF;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --glass-hover: rgba(255, 255, 255, 0.08);
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --chat-client: #ffffff;
+            --chat-admin: #0066CC;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 100%);
+            color: var(--white);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ===== GLASS NAVBAR ===== */
+        .navbar {
+            position: sticky;
+            top: 20px;
+            z-index: 1000;
+            width: 95%;
+            max-width: 1600px;
+            margin: 20px auto 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            padding: 12px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            box-shadow: 0 5px 15px var(--primary-glow);
+        }
+
+        .back-link {
+            color: var(--gray);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        /* ===== MAIN CHAT CONTAINER ===== */
+        .chat-container {
+            display: flex;
+            height: calc(100vh - 100px);
+            margin: 20px 30px 0;
+            gap: 20px;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 350px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 25px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header h2 i {
+            color: var(--primary);
+        }
+
+        .sidebar-header p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .client-info {
+            padding: 20px 25px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .info-group {
+            margin-bottom: 25px;
+        }
+
+        .info-group h4 {
+            color: var(--primary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .info-row {
+            margin-bottom: 15px;
+        }
+
+        .info-label {
+            color: var(--gray);
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--white);
+            word-break: break-word;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-new {
+            background: rgba(0, 102, 204, 0.2);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .status-replied {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        /* ===== MAIN CHAT AREA ===== */
+        .main-chat {
+            flex: 1;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .client-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: white;
+            box-shadow: 0 10px 20px var(--primary-glow);
+        }
+
+        .client-info-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .client-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .online-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* ===== MESSAGES AREA ===== */
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 70%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-wrapper.client {
+            align-self: flex-start;
+        }
+
+        .message-wrapper.admin {
+            align-self: flex-end;
+        }
+
+        .message-bubble {
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            word-break: break-word;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-wrapper.client .message-bubble {
+            background: var(--white);
+            color: var(--dark);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-wrapper.admin .message-bubble {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: var(--gray);
+            margin-top: 5px;
+            margin-left: 12px;
+        }
+
+        .message-wrapper.admin .message-time {
+            text-align: right;
+            margin-right: 12px;
+        }
+
+        /* ===== FILE ATTACHMENTS ===== */
+        .file-attachment {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-top: 8px;
+        }
+
+        .message-wrapper.client .file-attachment {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .file-icon {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 3px;
+        }
+
+        .file-size {
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .file-btn {
+            padding: 5px 12px;
+            border: 1px solid currentColor;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.3s;
+        }
+
+        .message-wrapper.client .file-btn {
+            color: var(--dark);
+            border-color: var(--dark);
+        }
+
+        .message-wrapper.admin .file-btn {
+            color: white;
+            border-color: white;
+        }
+
+        .file-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ===== VOICE NOTE ===== */
+        .voice-note audio {
+            width: 100%;
+            max-width: 250px;
+            height: 40px;
+            border-radius: 20px;
+        }
+
+        /* ===== MESSAGE INPUT ===== */
+        .message-input-area {
+            padding: 25px 30px;
+            border-top: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 16px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            font-size: 0.95rem;
+            color: var(--white);
+            resize: none;
+            min-height: 80px;
+            transition: all 0.3s;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-glow);
+        }
+
+        .message-input::placeholder {
+            color: var(--gray);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 16px 24px;
+            border: none;
+            border-radius: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--white);
+        }
+
+        .action-btn.send {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+        }
+
+        .action-btn.send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px var(--primary-glow);
+        }
+
+        .action-btn.file:hover {
+            background: var(--glass-hover);
+            border-color: var(--primary);
+        }
+
+        .selected-file {
+            padding: 12px 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: var(--primary);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .selected-file i {
+            font-size: 1rem;
+        }
+
+        .selected-file span {
+            flex: 1;
+        }
+
+        .selected-file .remove-file {
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+
+        .selected-file .remove-file:hover {
+            opacity: 1;
+        }
+
+        .status-message {
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .status-message.success {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid var(--success);
+            color: var(--success);
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: var(--gray);
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--glass-border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .chat-container {
+                flex-direction: column;
+                height: auto;
+                margin: 20px 15px 0;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 300px;
+            }
+            
+            .message-wrapper {
+                max-width: 85%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                width: 90%;
+                padding: 10px 20px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .input-wrapper {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Glass Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-ship"></i>
+                </div>
+                <a href="dashboard.html" class="back-link">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Back to Dashboard</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Chat Container -->
+    <div class="chat-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-user-circle"></i> Client Details</h2>
+                <p>Conversation information</p>
+            </div>
+
+            <div class="client-info" id="clientInfo">
+                <div class="info-group">
+                    <h4>Personal Information</h4>
+                    <div class="info-row">
+                        <div class="info-label">Full Name</div>
+                        <div class="info-value" id="clientName">Loading...</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Email Address</div>
+                        <div class="info-value" id="clientEmail">-</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Phone Number</div>
+                        <div class="info-value" id="clientPhone">-</div>
+                    </div>
+                </div>
+
+                <div class="info-group">
+                    <h4>Inquiry Details</h4>
+                    <div class="info-row">
+                        <div class="info-label">Tracking Number</div>
+                        <div class="info-value" id="clientTracking">-</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Service Type</div>
+                        <div class="info-value" id="clientService">-</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Status</div>
+                        <div class="info-value">
+                            <span id="statusBadge" class="status-badge"></span>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Submitted On</div>
+                        <div class="info-value" id="clientDate">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat -->
+        <div class="main-chat">
+            <div class="chat-header">
+                <div class="client-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="client-info-header">
+                    <h3 id="chatClientName">Client Name</h3>
+                    <div class="client-status">
+                        <span class="online-indicator"></span>
+                        <span>Online</span>
+                        <span>·</span>
+                        <span id="messageCount">0 messages</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="messages-area" id="messagesArea">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading conversation...</p>
+                </div>
+            </div>
+
+            <div class="message-input-area">
+                <div class="input-wrapper">
+                    <textarea class="message-input" id="replyMessage" placeholder="Type your reply..."></textarea>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn file" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-paperclip"></i>
+                            <span>Attach</span>
+                        </button>
+                        <button class="action-btn send" onclick="sendReply()">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Send</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <input type="file" id="fileInput" style="display: none;" onchange="handleFileSelect()">
+                <div class="selected-file" id="selectedFile">
+                    <i class="fas fa-paperclip"></i>
+                    <span id="selectedFileName"></span>
+                    <i class="fas fa-times remove-file" onclick="clearFile()"></i>
+                </div>
+                <div class="status-message" id="statusMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            window.location.href = 'index.html';
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const clientId = urlParams.get('id');
+
+        if (!clientId) {
+            window.location.href = 'dashboard.html';
+        }
+
+        let selectedFile = null;
+        let refreshInterval = null;
+
+        loadData();
+        refreshInterval = setInterval(loadData, 5000);
+
+        async function loadData() {
+            try {
+                const response = await fetch(`${API_URL}/admin/inquiry/${clientId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Failed to load');
+
+                const data = await response.json();
+                displayData(data);
+
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function displayData(data) {
+            const inquiry = data.inquiry;
+
+            document.getElementById('clientName').textContent = inquiry.full_name;
+            document.getElementById('clientEmail').textContent = inquiry.email;
+            document.getElementById('clientPhone').textContent = inquiry.phone;
+            document.getElementById('clientTracking').textContent = inquiry.tracking_number;
+            document.getElementById('clientService').textContent = inquiry.service_type || 'General Inquiry';
+            document.getElementById('clientDate').textContent = new Date(inquiry.created_at).toLocaleString();
+            document.getElementById('chatClientName').textContent = inquiry.full_name;
+
+            const statusBadge = document.getElementById('statusBadge');
+            statusBadge.textContent = inquiry.status;
+            statusBadge.className = `status-badge status-${inquiry.status}`;
+
+            displayMessages(data.messages);
+            document.getElementById('messageCount').textContent = `${data.messages.length} messages`;
+        }
+
+        function displayMessages(messages) {
+            const container = document.getElementById('messagesArea');
+            
+            if (!messages || messages.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 50px; color: var(--gray);">No messages yet. Start the conversation!</div>';
+                return;
+            }
+
+            container.innerHTML = messages.map(msg => {
+                const isAdmin = msg.sender === 'admin';
+                const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                let content = msg.message;
+                
+                if (msg.file_path) {
+                    content = `
+                        <div class="file-attachment">
+                            <div class="file-icon"><i class="fas fa-file-alt"></i></div>
+                            <div class="file-info">
+                                <div class="file-name">${msg.file_name || 'Document'}</div>
+                                <div class="file-size">${msg.file_size ? (msg.file_size/1024).toFixed(1) + ' KB' : ''}</div>
+                            </div>
+                            <div class="file-actions">
+                                <button class="file-btn" onclick="viewFile('${msg.file_path}')"><i class="fas fa-eye"></i> View</button>
+                                <button class="file-btn" onclick="downloadFile('${msg.file_path}')"><i class="fas fa-download"></i> Download</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                if (msg.voice_note_path) {
+                    const filename = msg.voice_note_path.split('\\').pop().split('/').pop();
+                    content = `
+                        <div class="voice-note">
+                            <audio controls src="${API_URL}/voice-notes/${filename}"></audio>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="message-wrapper ${isAdmin ? 'admin' : 'client'}">
+                        <div class="message-bubble">${content}</div>
+                        <div class="message-time">${time}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleFileSelect() {
+            const fileInput = document.getElementById('fileInput');
+            const selectedFileDiv = document.getElementById('selectedFile');
+            const fileNameSpan = document.getElementById('selectedFileName');
+            
+            if (fileInput.files.length > 0) {
+                selectedFile = fileInput.files[0];
+                fileNameSpan.textContent = `${selectedFile.name} (${(selectedFile.size/1024).toFixed(1)} KB)`;
+                selectedFileDiv.style.display = 'flex';
+            }
+        }
+
+        function clearFile() {
+            selectedFile = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('selectedFile').style.display = 'none';
+        }
+
+        async function sendReply() {
+            const message = document.getElementById('replyMessage').value;
+            
+            if (!message && !selectedFile) {
+                showStatus('Please enter a message or select a file', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('clientId', clientId);
+            if (message) formData.append('message', message);
+            if (selectedFile) formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch(`${API_URL}/admin/reply`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    document.getElementById('replyMessage').value = '';
+                    clearFile();
+                    showStatus('Reply sent successfully!', 'success');
+                    await loadData();
+                } else {
+                    showStatus('Error sending reply', 'error');
+                }
+            } catch (error) {
+                showStatus('Connection error', 'error');
+            }
+        }
+
+        function viewFile(filename) {
+            window.open(`${API_URL}/view/${filename}`, '_blank');
+        }
+
+        function downloadFile(filename) {
+            window.open(`${API_URL}/download/${filename}`, '_blank');
+        }
+
+        function showStatus(message, type) {
+            const element = document.getElementById('statusMessage');
+            element.textContent = message;
+            element.className = `status-message ${type}`;
+            setTimeout(() => { element.style.display = 'none'; }, 3000);
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (refreshInterval) clearInterval(refreshInterval);
+        });
+    </script>
+</body>
+</html>
